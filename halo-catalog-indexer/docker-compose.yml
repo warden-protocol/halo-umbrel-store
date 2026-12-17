@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: halo-catalog-indexer_server_1
+      APP_PORT: 8790
+      # The catalog page and its API are public by design: apps and other indexers read them.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/warden-protocol/halo-catalog-indexer:0.0.33@sha256:9a4f21ef59e3257ec8fe6f4654e9e4fad6658993951b540857d29879aa7ae608
+    restart: on-failure
+    init: true
+    environment:
+      # A Base JSON-RPC endpoint that serves old logs (change it in the app's settings).
+      HALO_MODELS_RPC: "https://base-rpc.publicnode.com"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
